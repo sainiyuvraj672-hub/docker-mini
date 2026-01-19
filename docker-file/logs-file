@@ -1,0 +1,244 @@
+root@localhost:~# cd my-docker-image
+root@localhost:~/my-docker-image# ls
+1  Dockerfile  index.html
+root@localhost:~/my-docker-image# cat 1
+FROM redhat/ubi9
+
+LABEL maintainer=Yuvraj
+
+RUN yum install -y httpd && \
+    yum clean all && \
+    rm -rf /var/cache/yum
+
+#ADD https://www.w3schools.com/html/html_example.asp /var/www/html
+#RUN curl -o /var/www/html/index.html https://www.w3schools.com/html/html_intro.asp
+
+RUN sed -i 's/Listen 80/Listen 8080/g' /etc/httpd/conf/httpd.conf
+
+
+#Copy your index.html after httpd is installed
+COPY index.html /var/www/html/index.html
+
+# Set proper permissions
+RUN chown -R apache:apache /var/www/html /var/log/httpd/ /run/httpd/ && \
+    chmod -R 755 /var/www/html /var/log/httpd/ /run/httpd
+
+# Expose port 8080
+EXPOSE 8080
+
+# Mount volume (optional for persistent web content)
+VOLUME /var/www/html
+
+# Switch to apache user
+USER apache
+
+# Start Apache in foreground
+CMD ["/usr/sbin/httpd", "-D", "FOREGROUND"]
+
+root@localhost:~/my-docker-image# cat Dockerfile
+FROM redhat/ubi9
+
+LABEL maintainer=Yuvraj
+
+RUN yum install -y httpd && \
+    yum clean all && \
+    rm -rf /var/cache/yum
+
+#ADD https://www.w3schools.com/html/html_example.asp /var/www/html
+RUN curl -o /var/www/html/index.html https://www.w3schools.com/html/html_intro.asp
+
+RUN sed -i 's/Listen 80/Listen 8080/g' /etc/httpd/conf/httpd.conf
+
+
+#Copy your index.html after httpd is installed
+#COPY index.html /var/www/html/index.html
+
+# Set proper permissions
+RUN chown -R apache:apache /var/www/html /var/log/httpd/ /run/httpd/ && \
+    chmod -R 755 /var/www/html /var/log/httpd/ /run/httpd
+
+# Expose port 8080
+EXPOSE 8080
+
+# Mount volume (optional for persistent web content)
+VOLUME /var/www/html
+
+# Switch to apache user
+USER apache
+
+# Start Apache in foreground
+CMD ["/usr/sbin/httpd", "-D", "FOREGROUND"]
+
+root@localhost:~/my-docker-image# cat
+1           Dockerfile  index.html
+root@localhost:~/my-docker-image# cat index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My First Docker Web Page</title>
+</head>
+<body>
+  <h1>🚀 Hello from my Docker container!</h1>
+  <p>This web page is being served by Apache inside a Docker container.</p>
+</body>
+</html>
+
+root@localhost:~/my-docker-image# ^C
+root@localhost:~/my-docker-image# cp 1 Dockerfile
+cp: overwrite 'Dockerfile'? y
+root@localhost:~/my-docker-image# ls
+1  Dockerfile  index.html
+root@localhost:~/my-docker-image# docker build -t yuvraj6725/my-final-website:v1 .
+[+] Building 0.1s (10/10) FINISHED                                                                                                           docker:default
+ => [internal] load build definition from Dockerfile                                                                                                   0.0s
+ => => transferring dockerfile: 907B                                                                                                                   0.0s
+ => [internal] load metadata for docker.io/redhat/ubi9:latest                                                                                          0.0s
+ => [internal] load .dockerignore                                                                                                                      0.0s
+ => => transferring context: 2B                                                                                                                        0.0s
+ => [1/5] FROM docker.io/redhat/ubi9:latest                                                                                                            0.0s
+ => [internal] load build context                                                                                                                      0.0s
+ => => transferring context: 92B                                                                                                                       0.0s
+ => CACHED [2/5] RUN yum install -y httpd &&     yum clean all &&     rm -rf /var/cache/yum                                                            0.0s
+ => CACHED [3/5] RUN sed -i 's/Listen 80/Listen 8080/g' /etc/httpd/conf/httpd.conf                                                                     0.0s
+ => CACHED [4/5] COPY index.html /var/www/html/index.html                                                                                              0.0s
+ => CACHED [5/5] RUN chown -R apache:apache /var/www/html /var/log/httpd/ /run/httpd/ &&     chmod -R 755 /var/www/html /var/log/httpd/ /run/httpd     0.0s
+ => exporting to image                                                                                                                                 0.0s
+ => => exporting layers                                                                                                                                0.0s
+ => => writing image sha256:88705e8709e63205b8a12c6b7182ae71f0357f0b4ae1f8b5d4ab914319f187e2                                                           0.0s
+ => => naming to docker.io/yuvraj6725/my-final-website:v1                                                                                              0.0s
+root@localhost:~/my-docker-image# docker run -d --name final-test -p 9090:8080 yuvraj6725/my-final-website:v1
+56adda83b2e07a13ba54ba87a5fb651757b3f30a3b9dc67293faab8d43d0ed66
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint final-test (242ae4d9e2303bdca638f32aa20303d7b4f04f9b03dd6abc4e4f4432a014ad12): failed to bind host port 0.0.0.0:9090/tcp: address already in use
+
+Run 'docker run --help' for more information
+root@localhost:~/my-docker-image# docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+root@localhost:~/my-docker-image# docker rm final-test
+final-test
+root@localhost:~/my-docker-image# docker run -d --name final-test -p 9095:8080 yuvraj6725/my-final-website:v1
+8475f15431077780369f1f5e48d905417607f70d1f16b9f62cb819857adf19bc
+root@localhost:~/my-docker-image# curl localhost:9095
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My First Docker Web Page</title>
+</head>
+<body>
+  <h1>🚀 Hello from my Docker container!</h1>
+  <p>This web page is being served by Apache inside a Docker container.</p>
+</body>
+</html>
+
+root@localhost:~/my-docker-image# docker im
+image   (Manage images)                                                    import  (Import the contents from a tarball to create a filesystem image)
+images  (List images)
+root@localhost:~/my-docker-image# docker images
+REPOSITORY                     TAG              IMAGE ID       CREATED          SIZE
+yuvraj                         01               bdfcb8ce9e8d   36 minutes ago   117MB
+my-custom-redhat               latest           1ea6559b6a8b   3 days ago       239MB
+nginx                          latest           4af177a024eb   6 days ago       161MB
+httpd                          latest           14ca0b0b9518   6 days ago       117MB
+httpd                          trixie           14ca0b0b9518   6 days ago       117MB
+sel                            latest           9deebd3ebeab   4 months ago     237MB
+yuvraj6725/my-final-website    v1               88705e8709e6   4 months ago     237MB
+roko                           latest           d3abbc273025   4 months ago     237MB
+mywebimage                     latest           d3abbc273025   4 months ago     237MB
+roko4                          latest           d3abbc273025   4 months ago     237MB
+kio                            latest           fb046e27837e   4 months ago     237MB
+new-image                      latest           fb046e27837e   4 months ago     237MB
+mno/li                         latest           fb046e27837e   4 months ago     237MB
+kilpy                          latest           e3418c0dd623   4 months ago     237MB
+roko8                          latest           e3418c0dd623   4 months ago     237MB
+kito                           latest           329c657d8f6a   4 months ago     237MB
+redh                           kio              f089f6189f9e   4 months ago     244MB
+red5                           latest           1a3ddc8fce98   4 months ago     244MB
+hlweb                          latest           1cb779e954c4   5 months ago     237MB
+lappyoi                        latest           5cedb50a9812   5 months ago     237MB
+redhat                         ebi              073f0b983b43   5 months ago     210MB
+red                            wen              14c66edb3bb7   5 months ago     244MB
+j2                             latest           fb5df9c5813f   5 months ago     237MB
+lio                            latest           fb5df9c5813f   5 months ago     237MB
+r2/wb                          latest           68536bef6a04   5 months ago     244MB
+r1/wb                          latest           17c9c17ac77d   5 months ago     244MB
+lappy                          latest           72c13a01ff0c   5 months ago     237MB
+charger                        latest           d6eda448c9ac   5 months ago     237MB
+j1                             latest           d6eda448c9ac   5 months ago     237MB
+joker                          latest           dba9fee7af9a   5 months ago     237MB
+gui/li                         latest           692601c529d1   5 months ago     237MB
+hp25                           latest           515fb03697c7   5 months ago     237MB
+jiop                           latest           eae9bab1d151   5 months ago     237MB
+hp1                            latest           4e2fed794e5a   5 months ago     237MB
+another-cont                   latest           4e2fed794e5a   5 months ago     237MB
+w2                             latest           9fc23810c929   5 months ago     237MB
+w3/la                          latest           9fc23810c929   5 months ago     237MB
+timepass                       latest           e58ce10d517d   5 months ago     237MB
+yuvz                           latest           e58ce10d517d   5 months ago     237MB
+yuvraj/apache-image            latest           e58ce10d517d   5 months ago     237MB
+redhat                         webserver2       84d778c0343a   5 months ago     244MB
+redhat                         webserver        990438aa8843   5 months ago     244MB
+redhat/ubi9                    latest           add3e5e7833f   5 months ago     210MB
+httpd                          2.4.65           5bdbc621ec08   5 months ago     148MB
+mysql                          8.0              9340b388320f   6 months ago     781MB
+mysql                          latest           e829314b93fd   6 months ago     921MB
+wordpress                      latest           271db0810d68   6 months ago     730MB
+nginx                          1.29.0           2cd1d97f893f   6 months ago     192MB
+ubuntu                         latest           65ae7a6f3544   6 months ago     78.1MB
+nginx                          stable-perl      634374cbc450   9 months ago     240MB
+hello-world                    latest           74cc54e27dc4   12 months ago    10.1kB
+redhat/granite-3-2b-instruct   1.0-1731549069   3c76787890ca   14 months ago    3.33GB
+root@localhost:~/my-docker-image# docker push yuvraj6725/my-final-website:v1
+The push refers to repository [docker.io/yuvraj6725/my-final-website]
+84fe34077b77: Pushed
+8b543055a49e: Pushed
+ed5cd732f2b2: Pushed
+9902a5af8c62: Pushed
+29d529016e7e: Mounted from redhat/ubi9
+v1: digest: sha256:cddadfcded0e175b204a64aad96e23fe321821d7d0bcf7423e52b7adca38a3c6 size: 1362
+root@localhost:~/my-docker-image# docker rm-f
+1           Dockerfile  index.html
+root@localhost:~/my-docker-image# cd
+root@localhost:~# docker ps
+CONTAINER ID   IMAGE                            COMMAND                  CREATED          STATUS          PORTS                                         NAMES
+8475f1543107   yuvraj6725/my-final-website:v1   "/usr/sbin/httpd -D …"   16 minutes ago   Up 16 minutes   0.0.0.0:9095->8080/tcp, [::]:9095->8080/tcp   final-test
+root@localhost:~# docker rm -f final-test
+final-test
+root@localhost:~# docker rmi yuvraj6725/my-final-website:v1
+Untagged: yuvraj6725/my-final-website:v1
+Untagged: yuvraj6725/my-final-website@sha256:cddadfcded0e175b204a64aad96e23fe321821d7d0bcf7423e52b7adca38a3c6
+Deleted: sha256:88705e8709e63205b8a12c6b7182ae71f0357f0b4ae1f8b5d4ab914319f187e2
+root@localhost:~# docker run -d --name from-the-cloud -p 9099:8080 yuvraj6725/my-final-website:v1
+Unable to find image 'yuvraj6725/my-final-website:v1' locally
+v1: Pulling from yuvraj6725/my-final-website
+397b82863568: Already exists
+e9b2205b2f41: Already exists
+c3208f5e1423: Already exists
+352cf1b80076: Already exists
+cdefa19d30b0: Already exists
+Digest: sha256:cddadfcded0e175b204a64aad96e23fe321821d7d0bcf7423e52b7adca38a3c6
+Status: Downloaded newer image for yuvraj6725/my-final-website:v1
+54ac6f28523bfdb082f1aced7f2b521f3e031297b2648fc87155f3ce65c064a0
+root@localhost:~# curl localhost:9099
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My First Docker Web Page</title>
+</head>
+<body>
+  <h1>🚀 Hello from my Docker container!</h1>
+  <p>This web page is being served by Apache inside a Docker container.</p>
+</body>
+</html>
+
+root@localhost:~# cd /m
+media/ mnt/
+root@localhost:~# cd my-docker-image
+root@localhost:~/my-docker-image# ls
+1  Dockerfile  index.html
+root@localhost:~/my-docker-image# cd
+root@localhost:~# docker ps
+CONTAINER ID   IMAGE                            COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+54ac6f28523b   yuvraj6725/my-final-website:v1   "/usr/sbin/httpd -D …"   6 minutes ago   Up 6 minutes   0.0.0.0:9099->8080/tcp, [::]:9099->8080/tcp   from-the-cloud
+root@localhost:~#
